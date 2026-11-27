@@ -120,7 +120,7 @@
   <div class="sello" aria-hidden="true">NO DEFINITIVO<small>RESULTADOS PRELIMINARES · SIN REVISIÓN DE INTEGRIDAD</small></div>
   <div class="num">04 · Pregunta por pregunta</div>
   <h2>El mapa completo <b>de aciertos</b></h2>
-  <p class="sub">Cada fila es un participante (de mayor a menor puntaje) y cada columna, una pregunta. Arriba, el porcentaje de puntos obtenido en cada pregunta.</p>
+  <p class="sub">Cada fila es un participante (de mayor a menor puntaje) y cada columna, una pregunta. Arriba, el porcentaje de puntos obtenido en cada pregunta y, debajo, cuántos puntos vale. Las líneas verticales separan las áreas temáticas.</p>
   <div class="legend"><span><i class="sq" style="background:var(--s0)"></i>0 puntos</span><span><i class="sq" style="background:var(--s2)"></i>puntaje parcial</span><span><i class="sq" style="background:var(--s3)"></i>puntaje completo</span></div>
   <svg id="c4"></svg>
 </section>
@@ -262,35 +262,43 @@ const AREA_SHORT = {"Probabilidad y estadística":"Probabilidad","Machine Learni
 
 // 4 · mosaico por pregunta
 (function(){
-  const svg = document.getElementById("c4"), W=960, L=46, top=160, cell=Math.floor((W-L-70)/Q.length), ch=11, g=2;
+  const svg = document.getElementById("c4"), W=960, L=58, top=184, AG=14, ch=11, g=2;
+  const nb = A.length-1, cell=Math.floor((W-L-70-nb*AG)/Q.length);
+  const ai = Q.map(q=>A.indexOf(q.area));
+  const qx = i => L + i*cell + ai[i]*AG;            // x de la columna i, con hueco entre áreas
+  const right = qx(Q.length-1) + cell;
   const H = top + S.length*(ch+g) + 20; svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
-  let start=0;
-  A.forEach(a => { const n=Q.filter(q=>q.area===a).length, x0=L+start*cell, w=n*cell-g;
+  const SHORT = {"Probabilidad y estadística":"Probabilidad","Machine Learning":"Machine Learning","Lenguaje natural":"Lenguaje nat.","Evaluación de sistemas":"Evaluación","Análisis de datos":"Datos","Programación":"Programación"};
+  A.forEach((a,k) => { const idx=Q.map((q,i)=>q.area===a?i:-1).filter(i=>i>=0), x0=qx(idx[0]), w=qx(idx[idx.length-1])+cell-g-x0;
     el("rect",{x:x0,y:0,width:w,height:3,fill:C.negro},svg);
-    el("text",{x:x0,y:18,class:"lab","font-size":"11.5"},svg, {"Probabilidad y estadística":"Probabilidad","Machine Learning":"Machine Learning","Lenguaje natural":"Lenguaje nat.","Evaluación de sistemas":"Evaluación","Análisis de datos":"Datos","Programación":"Programación"}[a]);
-    start+=n; });
-  const bh=66, by=top-34;
-  el("text",{x:L-8,y:by-bh+6,"text-anchor":"end",class:"mono",style:"fill:"+C.azul+";font-weight:600"},svg,"100%");
-  el("text",{x:L-8,y:by,"text-anchor":"end",class:"mono"},svg,"0");
+    el("text",{x:x0,y:19,class:"lab","font-size":"11.5"},svg,SHORT[a]);
+    if(k>0) el("line",{x1:x0-AG/2-g/2,x2:x0-AG/2-g/2,y1:0,y2:H-12,stroke:C.negro,"stroke-width":1.2,"stroke-opacity":.55},svg);
+  });
+  const bh=66, by=top-58;
+  el("text",{x:L-10,y:by-bh+6,"text-anchor":"end",class:"mono",style:"fill:"+C.azul+";font-weight:600"},svg,"100%");
+  el("text",{x:L-10,y:by,"text-anchor":"end",class:"mono"},svg,"0");
+  el("text",{x:L-10,y:by+15,"text-anchor":"end",class:"mono","font-size":"10.5"},svg,"preg.");
+  el("text",{x:L-10,y:by+36,"text-anchor":"end",class:"mono","font-size":"11",style:"fill:"+C.negro+";font-weight:600"},svg,"pts máx.");
   Q.forEach((q,i) => {
-    const f = S.reduce((t,s)=>t+s.q[i],0)/(S.length*q.max), x0=L+i*cell, cx=x0+(cell-g)/2;
+    const f = S.reduce((t,s)=>t+s.q[i],0)/(S.length*q.max), x0=qx(i), cx=x0+(cell-g)/2;
     el("rect",{x:x0,y:by-bh,width:cell-g,height:bh,fill:SEQ[0],rx:2},svg);
     const b = el("rect",{x:x0,y:by-bh*f,width:cell-g,height:Math.max(2,bh*f),fill:C.azul,rx:2},svg);
     el("circle",{cx,cy:by-bh*f,r:3.2,fill:C.magenta},svg);
     el("text",{x:cx,y:by-bh-9,"text-anchor":"middle",class:"axis","font-size":"17"},svg,pct(f));
-    el("text",{x:cx,y:by+22,"text-anchor":"middle",class:"axis","font-size":"18"},svg,q.lab.replace(/^\D+ /,"").replace(/^(Datos)$/,"1"));
+    el("text",{x:cx,y:by+15,"text-anchor":"middle",class:"mono","font-size":"10.5"},svg,q.lab.replace(/^\D+ /,"").replace(/^(Datos)$/,"1"));
+    el("text",{x:cx,y:by+37,"text-anchor":"middle",class:"axis","font-size":"16"},svg,q.max);
     const full = S.filter(s=>s.q[i]>=q.max).length;
     hover(b, `<b>${q.full}</b><br><span class="m">vale ${q.max} pts · ${pct(f)} de los puntos · ${full} con puntaje completo</span>`);
   });
   S.forEach((s,j) => {
     const y = top + j*(ch+g);
-    if(j%5===0) el("text",{x:L-8,y:y+ch-1,"text-anchor":"end",class:"mono","font-size":"12"},svg,j+1);
-    Q.forEach((q,i) => { const f=s.q[i]/q.max; const c=el("rect",{x:L+i*cell,y,width:cell-g,height:ch,rx:2,fill:cellColor(f)},svg);
+    if(j%5===0) el("text",{x:L-10,y:y+ch-1,"text-anchor":"end",class:"mono","font-size":"12"},svg,j+1);
+    Q.forEach((q,i) => { const f=s.q[i]/q.max; const c=el("rect",{x:qx(i),y,width:cell-g,height:ch,rx:2,fill:cellColor(f)},svg);
       hover(c, `<b>${who(s)}</b><br>${q.full}<br><span class="m">${fmt(s.q[i])} / ${q.max} · total ${fmt(s.tot)}</span>`); });
-    el("text",{x:L+Q.length*cell+8,y:y+ch-1,class:"mono","font-size":"12"},svg,fmt(s.tot));
+    el("text",{x:right+8,y:y+ch-1,class:"mono","font-size":"12"},svg,fmt(s.tot));
   });
-  el("text",{x:L+Q.length*cell+8,y:top-24,class:"mono"},svg,"total");
-  el("text",{x:L+Q.length*cell+8,y:top-8,class:"mono",style:"fill:"+C.azul},svg,"/ 2.300");
+  el("text",{x:right+8,y:top-24,class:"mono"},svg,"total");
+  el("text",{x:right+8,y:top-8,class:"mono",style:"fill:"+C.azul},svg,"/ 2.300");
 })();
 
 // 5 · área × territorio: grilla de aros
