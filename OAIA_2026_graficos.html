@@ -142,28 +142,28 @@
 </section>
 <section>
   <div class="num">Respuestas elegidas</div>
-  <h2>En tres preguntas, <b>una opción equivocada le ganó a la correcta</b></h2>
+  <h2>En tres preguntas, <b>la opción más elegida no fue la correcta</b></h2>
   <p class="sub">Para cada pregunta de opción múltiple, cómo se repartieron las respuestas entre quienes la contestaron. Las preguntas están ordenadas de menor a mayor acierto. Pasá el cursor por cada tramo para leer la opción.</p>
-  <div class="legend"><span><i class="sq" style="background:var(--azul)"></i>opción correcta</span><span><i class="sq" style="background:var(--magenta)"></i>opción equivocada más elegida</span><span><i class="sq" style="background:#CFCFD6"></i>otras opciones</span></div>
+  <div class="legend"><span><i class="sq" style="background:var(--azul)"></i>opción correcta</span><span><i class="sq" style="background:var(--magenta)"></i>otra opción más elegida</span><span><i class="sq" style="background:#CFCFD6"></i>otras opciones</span></div>
   <svg id="cOpc"></svg>
 </section>
 
 <section>
-  <div class="num">Ideas erróneas</div>
-  <h2>Los errores <b>más frecuentes</b></h2>
-  <p class="sub">Las opciones equivocadas que más se eligieron. Cada una muestra una idea sobre inteligencia artificial o estadística que vale la pena trabajar en el aula.</p>
+  <div class="num">Para seguir trabajando en el aula</div>
+  <h2>Ideas para revisar <b>en el aula</b></h2>
+  <p class="sub">Las opciones no correctas que más se eligieron. Cada una muestra una idea sobre inteligencia artificial o estadística que vale la pena revisar en el aula.</p>
   <div class="cards" id="cards"></div>
 </section>
 
 <section data-interno>
   <div class="num">Preguntas clave por escuela</div>
-  <h2>El mismo error, <b>con distinta intensidad</b></h2>
-  <p class="sub">Las tres preguntas donde la opción equivocada le ganó a la correcta, en las tres escuelas con más participantes. Cada barra es una escuela y suma el 100&nbsp;% de quienes respondieron.</p>
-  <div class="legend"><span><i class="sq" style="background:var(--azul)"></i>opción correcta</span><span><i class="sq" style="background:var(--magenta)"></i>opción equivocada más elegida en total</span><span><i class="sq" style="background:#CFCFD6"></i>otras opciones</span></div>
+  <h2>La misma idea, <b>con distinta intensidad</b></h2>
+  <p class="sub">Las tres preguntas donde la opción más elegida no fue la correcta, en las tres escuelas con más participantes. Cada barra es una escuela y suma el 100&nbsp;% de quienes respondieron.</p>
+  <div class="legend"><span><i class="sq" style="background:var(--azul)"></i>opción correcta</span><span><i class="sq" style="background:var(--magenta)"></i>otra opción más elegida en total</span><span><i class="sq" style="background:#CFCFD6"></i>otras opciones</span></div>
   <svg id="cEsc"></svg>
 </section>
 
-<section>
+<section data-no-prensa>
   <div class="num">Tiempo por pregunta</div>
   <h2>Ganancia de información, <b>la pregunta que más tiempo llevó</b></h2>
   <p class="sub">Tiempo mediano de respuesta en cada pregunta de opción múltiple (minutos:segundos). La franja celeste abarca a la mitad central de los participantes.</p>
@@ -457,7 +457,8 @@ document.getElementById("cards").innerHTML = D.tarjetas.map(t =>
 
 // tiempo por pregunta
 (function(){
-  const svg = document.getElementById("cTiempo"), W = 960, L = 320, R = 70, rowH = 30, top = 40;
+  const svg = document.getElementById("cTiempo"); if (!svg) return;  // la versión de prensa no lleva tiempos
+  const W = 960, L = 320, R = 70, rowH = 30, top = 40;
   const T = [...D.tiempos].sort((a,b)=>b.med-a.med), maxS = 22*60;
   const H = top + T.length*rowH + 10; svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
   const x = s => L + Math.min(s,maxS)/maxS*(W-L-R);
